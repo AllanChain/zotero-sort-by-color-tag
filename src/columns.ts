@@ -9,7 +9,7 @@ function maySortActivaPane() {
   if (!getPref("sort-on-first-render")) return;
   if (sortedOnFirstRender) return;
   sortedOnFirstRender = true;
-  // @ts-ignore Wrong Zotero typing
+  // @ts-expect-error Wrong Zotero typing
   Zotero.getActiveZoteroPane().itemsView.sort();
 }
 
@@ -22,13 +22,11 @@ export function registerExtraColumn() {
     zoteroPersist: ["width", "hidden", "sortDirection"],
     flex: 0.2,
     dataProvider: (item: Zotero.Item, dataKey: string) => {
-      // @ts-ignore Wrong Zotero typing
       const tagColors = Zotero.Tags.getColors(item.libraryID) as Colors;
       let weight = 0;
       for (const { tag: tagName } of item.getTags()) {
         const tag = tagColors.get(tagName);
         if (tag === undefined) continue;
-        // @ts-ignore Wrong Zotero typing
         weight += Math.pow(2, 7 - tag.position);
       }
       // Zotero forces the secondary column the same direction of the primary sort
