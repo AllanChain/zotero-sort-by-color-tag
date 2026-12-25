@@ -23,16 +23,20 @@ export function registerExtraColumn() {
     flex: 0.2,
     dataProvider: (item: Zotero.Item, dataKey: string) => {
       const tagColors = Zotero.Tags.getColors(item.libraryID) as Colors;
+      const maxTags = Zotero.Tags.MAX_COLORED_TAGS;
+      const maxWeight = (1 << maxTags) - 1;
       let weight = 0;
       for (const { tag: tagName } of item.getTags()) {
         const tag = tagColors.get(tagName);
-        if (tag === undefined) continue;
-        weight += Math.pow(2, 7 - tag.position);
+        if (tag === undefined || tag.position < 0 || tag.position >= maxTags) {
+          continue;
+        }
+        weight |= 1 << (maxTags - 1 - tag.position);
       }
       // Zotero forces the secondary column the same direction of the primary sort
       // We have to change the order of the tags in order to control secondary sorts
-      if (getPref("secondary-ascending")) weight = (1 << 8) - weight;
-      const dataString = weight.toString(2).padStart(8, "0");
+      if (getPref("secondary-ascending")) weight = maxWeight - weight;
+      const dataString = weight.toString(2).padStart(maxTags, "0");
       const colors = item
         .getTags()
         .map(({ tag: tagName }) => tagColors.get(tagName))
