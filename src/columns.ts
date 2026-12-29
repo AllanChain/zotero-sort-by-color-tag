@@ -47,15 +47,18 @@ export function registerExtraColumn() {
     },
     renderCell(index, data, column, isFirstColumn, doc) {
       maySortActivaPane();
-      const colors = JSON.parse(data.slice(data.indexOf("|") + 1)) as string[];
       const div = doc.createElement("span");
-      for (const color of colors) {
-        const span = doc.createElement("span");
-        span.className = "colored tag-swatch";
-        span.style.color = color;
-        div.appendChild(span);
-      }
       div.className = `cell colored-tag-swatches ${column.className}`;
+      const sepIndex = typeof data === "string" ? data.indexOf("|") : -1;
+      if (sepIndex !== -1) {
+        const colors = JSON.parse(data.slice(sepIndex + 1)) as string[];
+        for (const color of colors) {
+          const span = doc.createElement("span");
+          span.className = "colored tag-swatch";
+          span.style.color = color;
+          div.appendChild(span);
+        }
+      }
       return div;
     },
   });

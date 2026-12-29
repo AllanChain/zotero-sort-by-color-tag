@@ -251,4 +251,32 @@ describe("color-tag column", function () {
 
     assert.deepEqual(actualOrder, expectedOrder);
   });
+
+  it("builds the item context menu without throwing", async function () {
+    const pane = Zotero.getActiveZoteroPane();
+    assert.isOk(pane.collectionsView, "collectionsView should exist");
+    await pane.collectionsView.selectLibrary(libraryID);
+    await pane.selectItems([pos0.id]);
+    await pane.buildItemContextMenu();
+  });
+
+  it("handles missing or empty cell data in renderCell without throwing", function () {
+    assert.isFunction(column.renderCell);
+    const doc = Zotero.getMainWindow().document;
+
+    for (const input of [undefined as unknown as string, ""]) {
+      const cell = column.renderCell!(
+        0,
+        input,
+        { ...column, className: "color-tag" },
+        false,
+        doc,
+      );
+      assert.isTrue(
+        cell.classList.contains("colored-tag-swatches"),
+        "cell should have colored-tag-swatches class",
+      );
+      assert.lengthOf(cell.querySelectorAll(".tag-swatch"), 0);
+    }
+  });
 });
