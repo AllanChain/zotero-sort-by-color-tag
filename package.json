@@ -31,7 +31,7 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "zotero-plugin-toolkit": "^6.0.0"
+    "zotero-plugin-toolkit": "^7.0.0"
   },
   "devDependencies": {
     "@types/chai": "^5.2.3",
